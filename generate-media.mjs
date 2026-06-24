@@ -10,16 +10,19 @@
 // İçerik kuralı: aile dostu, alkolsüz, aldatıcı olmayan gerçekçi sahneler.
 
 import { writeFile, mkdir } from 'node:fs/promises';
+import { fal as falClient } from '@fal-ai/client';
 
 const FAL_KEY = process.env.FAL_KEY;
 if (!FAL_KEY) { console.error('\n✗ FAL_KEY tanımlı değil. → export FAL_KEY="..."\n'); process.exit(1); }
+falClient.config({ credentials: FAL_KEY });
 
 const QUEUE = 'https://queue.fal.run';
 const M = {
   image: 'fal-ai/nano-banana',
-  // fal kataloğundaki en güncel Kling sürümü (3.0 yayına girince burayı güncelle):
-  i2v:   'fal-ai/kling-video/v2.1/standard/image-to-video',
-  t2v:   'fal-ai/kling-video/v2.1/standard/text-to-video',
+  // Geçerli Kling text-to-video modeli (v2.1/standard t2v YOK; doğrulandı).
+  // Alternatifler: v1.6/standard (ucuz), v2/master, v2.1/master (en kaliteli).
+  i2v:   'fal-ai/kling-video/v1.6/standard/image-to-video',
+  t2v:   'fal-ai/kling-video/v2.5-turbo/pro/text-to-video',
 };
 
 // Otel kartları: gerçek destinasyon + rüya gibi premium sinematik ışık
@@ -55,7 +58,8 @@ const HERO_MOTION = 'slow smooth cinematic camera flight: starting among glowing
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function fal(path, opts = {}) {
-  const r = await fetch(`${QUEUE}/${path}`, {
+  const url = path.startsWith('http') ? path : `${QUEUE}/${path}`;
+  const r = await fetch(url, {
     ...opts,
     headers: { Authorization: `Key ${FAL_KEY}`, 'Content-Type': 'application/json', ...opts.headers },
   });
@@ -67,17 +71,19 @@ async function fal(path, opts = {}) {
 
 async function runModel(model, input) {
   const sub = await fal(model, { method: 'POST', body: JSON.stringify(input) });
-  const id = sub.request_id;
+  // fal'ın döndürdüğü gerçek URL'leri kullan (Kling gibi çok-uçlu uygulamalarda yol farklı)
+  const statusUrl = sub.status_url   || `${QUEUE}/${model}/requests/${sub.request_id}/status`;
+  const resultUrl = sub.response_url || `${QUEUE}/${model}/requests/${sub.request_id}`;
   let status = 'IN_QUEUE', t0 = Date.now();
   while (status !== 'COMPLETED') {
     await sleep(2500);
-    const s = await fal(`${model}/requests/${id}/status`);
+    const s = await fal(statusUrl);
     status = s.status;
     process.stdout.write(`\r     ${status} (${Math.round((Date.now()-t0)/1000)}s)      `);
     if (status === 'FAILED' || status === 'ERROR') throw new Error(JSON.stringify(s));
   }
   process.stdout.write('\r');
-  return fal(`${model}/requests/${id}`);
+  return fal(resultUrl);
 }
 
 function firstUrl(res) {
@@ -106,26 +112,31 @@ async function hotels() {
   }
 }
 
-async function hero() {
+async function heroPoster() {
   await mkdir('assets', { recursive: true });
   console.log('\n→ Hero görseli (Nano Banana, 16:9):');
-  const stillUrl = await genImage(HERO_STILL, 'assets/hero-poster.jpg', '16:9');
+  await genImage(HERO_STILL, 'assets/hero-poster.jpg', '16:9');
+}
 
-  console.log('\n→ Hero videosu (Kling, image→video):');
-  let res;
-  try {
-    res = await runModel(M.i2v, { prompt: HERO_MOTION, image_url: stillUrl, duration: '5' });
-  } catch (e) {
-    console.log('  i2v olmadı, text→video deneniyor…', e.message);
-    res = await runModel(M.t2v, { prompt: HERO_MOTION, duration: '5', aspect_ratio: '16:9' });
-  }
-  const url = firstUrl(res); if (!url) throw new Error('video yok');
+async function heroVideo() {
+  await mkdir('assets', { recursive: true });
+  console.log('\n→ Hero videosu (Kling text→video):');
+  // fal resmi istemcisi: çok-uçlu uygulamada kuyruk yönlendirmesini doğru yapar
+  const result = await falClient.subscribe(M.t2v, {
+    input: { prompt: HERO_MOTION, duration: '5', aspect_ratio: '16:9' },
+    logs: false,
+    onQueueUpdate: (u) => { if (u.status) process.stdout.write(`\r     ${u.status}            `); },
+  });
+  process.stdout.write('\r');
+  const url = result?.data?.video?.url || result?.video?.url || firstUrl(result?.data || {});
+  if (!url) throw new Error('video yok: ' + JSON.stringify(result).slice(0, 200));
   await save(url, 'assets/hero.mp4');
 }
 
 const task = process.argv[2] || 'all';
 (async () => {
-  if (task === 'all' || task === 'hero') await hero();
+  if (task === 'all' || task === 'hero' || task === 'poster') await heroPoster();
+  if (task === 'all' || task === 'hero' || task === 'video')  await heroVideo();
   if (task === 'all' || task === 'hotels') await hotels();
   console.log('\n✓ bitti — index.html artık gerçek medyayı kullanır.\n');
 })().catch(e => { console.error('\n✗', e.message, '\n'); process.exit(1); });

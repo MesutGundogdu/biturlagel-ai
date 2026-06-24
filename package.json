@@ -9,6 +9,7 @@
     "deploy": "netlify deploy --prod --dir=."
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.32.1"
+    "@anthropic-ai/sdk": "^0.32.1",
+    "@fal-ai/client": "^1.10.1"
   }
 }
