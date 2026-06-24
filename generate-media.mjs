@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+// biturlagel — tüm site medyasını fal.ai ile üretir (Nano Banana görsel + Kling video)
+// Çıktıyı doğrudan assets/ altına yazar; index.html bu dosyaları otomatik kullanır.
+//
+//   export FAL_KEY="..."           (https://fal.ai/dashboard/keys)
+//   node generate-media.mjs            # her şeyi üret
+//   node generate-media.mjs hotels     # sadece otel görselleri
+//   node generate-media.mjs hero       # sadece hero görseli + videosu
+//
+// İçerik kuralı: aile dostu, helal, alkolsüz, aldatıcı olmayan gerçekçi sahneler.
+
+import { writeFile, mkdir } from 'node:fs/promises';
+
+const FAL_KEY = process.env.FAL_KEY;
+if (!FAL_KEY) { console.error('\n✗ FAL_KEY tanımlı değil. → export FAL_KEY="..."\n'); process.exit(1); }
+
+const QUEUE = 'https://queue.fal.run';
+const M = {
+  image: 'fal-ai/nano-banana',
+  // fal kataloğundaki en güncel Kling sürümü (3.0 yayına girince burayı güncelle):
+  i2v:   'fal-ai/kling-video/v2.1/standard/image-to-video',
+  t2v:   'fal-ai/kling-video/v2.1/standard/text-to-video',
+};
+
+const STYLE = 'cinematic photography, natural soft light, warm premium tones, Apple keynote aesthetic, ' +
+  'family-friendly, modest, no alcohol, no people drinking, realistic not deceptive, ultra detailed, 8k';
+
+const HOTELS = [
+  ['h1','Mediterranean seaside family resort, private sandy beach, calm turquoise sea, Antalya Side, golden hour'],
+  ['h2','restored historic Ottoman mansion in a green village, Cumalıkızık Bursa, stone walls, misty forest'],
+  ['h3','minimalist boutique suites overlooking a quiet bay, Bodrum, white architecture, serene'],
+  ['h4','mountain plateau lodge among pine trees, Toros highlands, cool fresh air, wide safe garden'],
+  ['h5','calm shallow beach family hotel, Çeşme Izmir, kids pool, soft morning light'],
+  ['h6','peaceful courtyard hotel near Mevlana, Konya, spiritual calm, reading corner, lanterns'],
+  ['h7','wooden bungalows in a green misty valley, Ayder plateau Rize, waterfall nearby'],
+  ['h8','cave boutique hotel in Cappadocia Ürgüp, hot air balloons at dawn, private terrace'],
+  ['h9','large family resort with indoor pool and kids club, Belek Antalya, bright clean modern'],
+];
+
+const HERO_STILL = 'breathtaking aerial view of a serene Turkish coastline luxury family resort at sunrise, ' +
+  'calm sea, soft mist, cinematic wide shot, ' + STYLE;
+const HERO_MOTION = 'slow smooth cinematic drone shot gently flying forward over a calm Turkish coastline resort at sunrise, ' +
+  'subtle camera movement, peaceful, premium travel film';
+
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function fal(path, opts = {}) {
+  const r = await fetch(`${QUEUE}/${path}`, {
+    ...opts,
+    headers: { Authorization: `Key ${FAL_KEY}`, 'Content-Type': 'application/json', ...opts.headers },
+  });
+  const t = await r.text();
+  let j; try { j = JSON.parse(t); } catch { j = { raw: t }; }
+  if (!r.ok) throw new Error(`fal ${r.status}: ${JSON.stringify(j).slice(0,300)}`);
+  return j;
+}
+
+async function runModel(model, input) {
+  const sub = await fal(model, { method: 'POST', body: JSON.stringify(input) });
+  const id = sub.request_id;
+  let status = 'IN_QUEUE', t0 = Date.now();
+  while (status !== 'COMPLETED') {
+    await sleep(2500);
+    const s = await fal(`${model}/requests/${id}/status`);
+    status = s.status;
+    process.stdout.write(`\r     ${status} (${Math.round((Date.now()-t0)/1000)}s)      `);
+    if (status === 'FAILED' || status === 'ERROR') throw new Error(JSON.stringify(s));
+  }
+  process.stdout.write('\r');
+  return fal(`${model}/requests/${id}`);
+}
+
+function firstUrl(res) {
+  return res.images?.[0]?.url || res.image?.url || res.video?.url || res.videos?.[0]?.url || null;
+}
+
+async function save(url, path) {
+  const r = await fetch(url);
+  await writeFile(path, Buffer.from(await r.arrayBuffer()));
+  console.log(`  ✓ ${path}`);
+}
+
+async function genImage(prompt, out, ar = '4:3') {
+  const res = await runModel(M.image, { prompt: `${prompt}, ${STYLE}`, aspect_ratio: ar, num_images: 1 });
+  const url = firstUrl(res); if (!url) throw new Error('görsel yok: ' + out);
+  await save(url, out);
+  return url;
+}
+
+async function hotels() {
+  await mkdir('assets/hotels', { recursive: true });
+  console.log('\n→ Otel görselleri (Nano Banana):');
+  for (const [id, prompt] of HOTELS) {
+    console.log(`  ${id}…`);
+    await genImage(prompt, `assets/hotels/${id}.jpg`, '4:3');
+  }
+}
+
+async function hero() {
+  await mkdir('assets', { recursive: true });
+  console.log('\n→ Hero görseli (Nano Banana, 16:9):');
+  const stillUrl = await genImage(HERO_STILL, 'assets/hero-poster.jpg', '16:9');
+
+  console.log('\n→ Hero videosu (Kling, image→video):');
+  let res;
+  try {
+    res = await runModel(M.i2v, { prompt: HERO_MOTION, image_url: stillUrl, duration: '5' });
+  } catch (e) {
+    console.log('  i2v olmadı, text→video deneniyor…', e.message);
+    res = await runModel(M.t2v, { prompt: HERO_MOTION, duration: '5', aspect_ratio: '16:9' });
+  }
+  const url = firstUrl(res); if (!url) throw new Error('video yok');
+  await save(url, 'assets/hero.mp4');
+}
+
+const task = process.argv[2] || 'all';
+(async () => {
+  if (task === 'all' || task === 'hero') await hero();
+  if (task === 'all' || task === 'hotels') await hotels();
+  console.log('\n✓ bitti — index.html artık gerçek medyayı kullanır.\n');
+})().catch(e => { console.error('\n✗', e.message, '\n'); process.exit(1); });

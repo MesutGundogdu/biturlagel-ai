@@ -1,0 +1,14 @@
+{
+  "name": "biturlagel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BirTurlaGel — Apple-grade AI otel eşleştirme (scroll-driven hero video, Nano Banana görselleri, Kling videosu). Statik site + Netlify Function ile gerçek Claude.",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev",
+    "deploy": "netlify deploy --prod --dir=."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1"
+  }
+}

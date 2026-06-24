@@ -1,0 +1,626 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>BirTurlaGel — Booking liste verir, biz karar veririz</title>
+<meta name="description" content="BirTurlaGel · an IGO MICE company. Yapay zekâ otel eşleştirme. Tek cümle yaz; uygunluk, güven skoru ve fiyat zekâsıyla sana yalnızca üç öneri. Aile dostu, helal, alkolsüz." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300;12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    /* Apple-grade nötr taban */
+    --black:#08090c;
+    --night:#0a0e14;
+    --ink:#1d1d1f;
+    --bg:#fbfbfd;
+    --bg-2:#f5f5f7;
+    --muted:#6e6e73;
+    --muted-2:#86868b;
+    --line:rgba(0,0,0,.10);
+    --line-soft:rgba(0,0,0,.06);
+    /* Marka aksanı (süreklilik) */
+    --terra:#dd6240;
+    --terra-deep:#b94a2c;
+    --gold:#d4af6f;
+    --glass:rgba(255,255,255,.65);
+
+    --font-display:"Bricolage Grotesque","Geist",system-ui,sans-serif;
+    --font-body:"Geist",system-ui,sans-serif;
+    --font-mono:"Geist Mono",ui-monospace,monospace;
+
+    --ease:cubic-bezier(.16,1,.3,1);
+    --ease-soft:cubic-bezier(.22,.61,.36,1);
+    --maxw:1120px;
+    --pad:clamp(20px,5vw,40px);
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;font-family:var(--font-body);color:var(--ink);background:var(--bg);
+    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    line-height:1.5;overflow-x:hidden;
+  }
+  ::selection{background:var(--terra);color:#fff}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  h1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-.025em;line-height:1.02;margin:0}
+
+  .wrap{max-width:var(--maxw);margin:0 auto;padding-inline:var(--pad)}
+  .center{text-align:center}
+
+  /* fine grain */
+  body::after{
+    content:'';position:fixed;inset:0;z-index:2000;pointer-events:none;opacity:.025;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  }
+
+  /* mono kicker */
+  .kicker{
+    font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--muted-2);display:inline-flex;align-items:center;gap:9px;
+  }
+  .kicker::before{content:'';width:18px;height:1px;background:var(--terra);display:inline-block}
+  .center .kicker::before{display:none}
+
+  /* ---------- NAV ---------- */
+  .nav{
+    position:fixed;inset:0 0 auto 0;z-index:1000;height:60px;display:flex;align-items:center;
+    transition:background .4s var(--ease),backdrop-filter .4s var(--ease),border-color .4s var(--ease);
+    border-bottom:1px solid transparent;
+  }
+  .nav.scrolled{background:rgba(251,251,253,.72);backdrop-filter:saturate(180%) blur(20px);border-bottom-color:var(--line-soft)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;width:100%}
+  .brand{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:-.02em;color:#fff;transition:color .4s var(--ease);mix-blend-mode:difference}
+  .nav.scrolled .brand{color:var(--ink);mix-blend-mode:normal}
+  .brand small{font-family:var(--font-mono);font-weight:400;font-size:9.5px;letter-spacing:.16em;display:block;text-transform:uppercase;opacity:.7;margin-top:1px}
+  .brand small b{font-weight:700;color:var(--gold);opacity:1}
+  .nav-links{display:flex;gap:30px;align-items:center}
+  .nav-links a{font-size:13.5px;font-weight:450;color:rgba(255,255,255,.85);mix-blend-mode:difference;transition:opacity .25s}
+  .nav.scrolled .nav-links a{color:var(--muted);mix-blend-mode:normal}
+  .nav-links a:hover{opacity:.6}
+  .nav-cta{
+    font-size:13px;font-weight:500;padding:8px 17px;border-radius:980px;background:var(--ink);color:#fff;
+    mix-blend-mode:normal;transition:transform .25s var(--ease),background .25s;
+  }
+  .nav.scrolled .nav-cta{background:var(--terra)}
+  .nav-cta:hover{transform:scale(1.04)}
+  @media(max-width:720px){.nav-links a:not(.nav-cta){display:none}}
+
+  /* ---------- HERO (scroll-driven) ---------- */
+  .hero{position:relative;height:260vh}
+  .hero-stage{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--black)}
+  /* video, arka plana tam yerleşir */
+  .hero-video,.hero-fallback{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero-video{z-index:1;opacity:0;transition:opacity 1.2s var(--ease)}
+  .hero-video.ready{opacity:1}
+  /* video yokken sinematik canlı gradyan */
+  .hero-fallback{z-index:0;background:
+    radial-gradient(120% 90% at 20% 10%, #16314d 0%, transparent 55%),
+    radial-gradient(120% 90% at 85% 25%, #3a1f17 0%, transparent 50%),
+    radial-gradient(140% 120% at 50% 110%, #b94a2c33 0%, transparent 55%),
+    linear-gradient(180deg,#0a0e14,#06080c);
+    animation:drift 18s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:scale(1.05) translate(0,0)}to{transform:scale(1.15) translate(-2%,-2%)}}
+
+  /* OKUNABİLİRLİK MASKESİ — yazılar mükemmel okunsun */
+  .hero-mask{position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(6,8,12,.55) 0%, rgba(6,8,12,.15) 32%, rgba(6,8,12,.30) 62%, rgba(6,8,12,.85) 100%),
+      radial-gradient(120% 80% at 50% 42%, transparent 30%, rgba(6,8,12,.45) 100%);
+  }
+  .hero-grain{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.4;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>")}
+
+  .hero-content{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;padding:0 var(--pad);color:#fff;will-change:transform,opacity}
+  .hero-badge{font-family:var(--font-mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;
+    color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.22);border-radius:980px;
+    padding:7px 16px;margin-bottom:30px;backdrop-filter:blur(6px)}
+  /* ÜST MARKA — IGO MICE vurgusu */
+  .igo-present{display:flex;align-items:center;gap:16px;margin-bottom:10px}
+  .igo-line{width:46px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .igo-present .igo-line:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .igo-mark{font-family:var(--font-display);font-weight:800;font-size:clamp(1.05rem,2.4vw,1.5rem);
+    letter-spacing:.14em;color:var(--gold);text-transform:uppercase;
+    text-shadow:0 0 24px rgba(212,175,111,.45);white-space:nowrap}
+  .igo-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;
+    color:rgba(255,255,255,.6);margin-bottom:26px}
+  .hero-h1{font-size:clamp(2.7rem,8.2vw,6.6rem);font-weight:600;letter-spacing:-.035em;
+    line-height:.98;max-width:14ch;text-shadow:0 2px 40px rgba(0,0,0,.4)}
+  .hero-h1 em{font-style:italic;font-weight:400;color:var(--gold)}
+  .hero-sub{margin-top:26px;font-size:clamp(1.05rem,2.2vw,1.4rem);font-weight:350;
+    color:rgba(255,255,255,.82);max-width:46ch;line-height:1.45}
+  .hero-actions{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+  .btn{font-family:var(--font-body);font-size:15px;font-weight:500;padding:14px 28px;border-radius:980px;
+    cursor:pointer;border:0;transition:transform .25s var(--ease),background .25s,box-shadow .25s;display:inline-flex;align-items:center;gap:9px}
+  .btn-primary{background:#fff;color:var(--ink);box-shadow:0 8px 30px rgba(0,0,0,.25)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(0,0,0,.35)}
+  .btn-ghost{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(6px)}
+  .btn-ghost:hover{background:rgba(255,255,255,.18);transform:translateY(-2px)}
+
+  .scroll-cue{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:4;
+    font-family:var(--font-mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:rgba(255,255,255,.6);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scroll-cue .line{width:1px;height:34px;background:linear-gradient(rgba(255,255,255,.7),transparent);animation:cue 2s var(--ease) infinite}
+  @keyframes cue{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* ---------- SECTION base ---------- */
+  section.block{padding:clamp(90px,13vh,160px) 0;position:relative}
+  .lead{font-size:clamp(1.6rem,4vw,2.9rem);font-weight:500;letter-spacing:-.03em;line-height:1.08;max-width:18ch;margin:18px auto 0}
+  .sec-head{max-width:640px;margin:0 auto}
+  .sec-title{font-size:clamp(2rem,4.6vw,3.4rem);font-weight:600;letter-spacing:-.03em;margin-top:16px}
+  .sec-desc{margin-top:18px;font-size:1.12rem;color:var(--muted);line-height:1.6;font-weight:350}
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .reveal[data-d="1"]{transition-delay:.08s}.reveal[data-d="2"]{transition-delay:.16s}
+  .reveal[data-d="3"]{transition-delay:.24s}.reveal[data-d="4"]{transition-delay:.32s}
+
+  /* ---------- MANIFESTO ---------- */
+  .manifesto{background:var(--bg)}
+  .manifesto .lead em{font-family:var(--font-display);font-style:italic;color:var(--terra);font-weight:400}
+  .compare{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(20px,4vw,56px);align-items:center;
+    max-width:880px;margin:64px auto 0;text-align:left}
+  .compare .col h4{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);font-weight:500;margin:0 0 14px}
+  .compare .col p{font-size:1.05rem;color:var(--muted);margin:0;line-height:1.55}
+  .compare .col.us p{color:var(--ink);font-weight:450}
+  .compare .vs{font-family:var(--font-mono);font-size:12px;color:var(--terra);writing-mode:vertical-rl;letter-spacing:.2em}
+  @media(max-width:680px){.compare{grid-template-columns:1fr;text-align:center}.compare .vs{writing-mode:horizontal-tb}}
+
+  /* ---------- AI CONSOLE ---------- */
+  .console-sec{background:var(--night);color:#fff}
+  .console-sec .sec-desc{color:rgba(255,255,255,.6)}
+  .console-sec .kicker{color:rgba(255,255,255,.55)}
+  .console{max-width:760px;margin:48px auto 0;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+    border-radius:24px;padding:10px;backdrop-filter:blur(10px);box-shadow:0 30px 80px -30px rgba(0,0,0,.7)}
+  .console-bar{display:flex;align-items:center;gap:8px;padding:10px 14px}
+  .console-bar .dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.2)}
+  .console-bar .dot.live{background:var(--terra);box-shadow:0 0 0 0 var(--terra);animation:pulse 2.4s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(221,98,64,.5)}70%{box-shadow:0 0 0 8px rgba(221,98,64,0)}100%{box-shadow:0 0 0 0 rgba(221,98,64,0)}}
+  .console-bar .src{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:rgba(255,255,255,.45)}
+  .console-input{display:flex;gap:8px;padding:6px}
+  .console-input input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:14px;
+    color:#fff;font-family:var(--font-body);font-size:15px;padding:15px 18px;outline:none;transition:border-color .25s}
+  .console-input input:focus{border-color:var(--terra)}
+  .console-input input::placeholder{color:rgba(255,255,255,.4)}
+  .console-send{background:var(--terra);border:0;color:#fff;border-radius:14px;width:52px;cursor:pointer;font-size:18px;transition:background .25s,transform .2s}
+  .console-send:hover{background:var(--terra-deep);transform:scale(1.03)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;padding:8px 8px 14px;justify-content:center}
+  .chip{font-size:12.5px;color:rgba(255,255,255,.7);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+    border-radius:980px;padding:7px 14px;cursor:pointer;transition:background .2s,color .2s}
+  .chip:hover{background:var(--terra);color:#fff;border-color:transparent}
+  .stream{padding:6px 8px 10px;display:flex;flex-direction:column;gap:12px}
+  .understanding{font-family:var(--font-mono);font-size:12.5px;color:var(--gold);padding:4px 10px}
+  .rec{display:flex;gap:14px;align-items:flex-start;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);
+    border-radius:16px;padding:14px;animation:rise .6s var(--ease) both}
+  @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .rec-img{width:84px;height:84px;border-radius:11px;flex:none;background:linear-gradient(135deg,#1a3a5c,#b94a2c);object-fit:cover}
+  .rec-body{flex:1;min-width:0}
+  .rec-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .rec-name{font-family:var(--font-display);font-weight:600;font-size:1.05rem}
+  .rec-score{font-family:var(--font-mono);font-size:12px;color:var(--terra);flex:none}
+  .rec-loc{font-size:12px;color:rgba(255,255,255,.5);margin-top:2px}
+  .rec-why{font-size:13.5px;color:rgba(255,255,255,.8);margin-top:8px;line-height:1.5}
+
+  /* ---------- AUTOMATION STEPS ---------- */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;max-width:980px;margin:56px auto 0}
+  @media(max-width:760px){.steps{grid-template-columns:1fr;max-width:440px}}
+  .step{text-align:left;padding:30px;border:1px solid var(--line);border-radius:20px;background:var(--bg);
+    transition:transform .4s var(--ease),box-shadow .4s var(--ease),border-color .4s}
+  .step:hover{transform:translateY(-4px);box-shadow:0 24px 50px -30px rgba(0,0,0,.25);border-color:transparent}
+  .step .num{font-family:var(--font-mono);font-size:12px;color:var(--terra);letter-spacing:.1em}
+  .step h3{font-size:1.35rem;margin:16px 0 10px;letter-spacing:-.02em}
+  .step p{margin:0;color:var(--muted);font-size:.98rem;line-height:1.55}
+
+  /* ---------- CATALOGUE ---------- */
+  .cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:52px}
+  @media(max-width:900px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:580px){.cat-grid{grid-template-columns:1fr}}
+  .card{border-radius:20px;overflow:hidden;background:var(--bg);border:1px solid var(--line);
+    transition:transform .4s var(--ease),box-shadow .4s var(--ease);cursor:pointer}
+  .card:hover{transform:translateY(-5px);box-shadow:0 30px 60px -30px rgba(0,0,0,.3)}
+  .card-img{aspect-ratio:4/3;position:relative;overflow:hidden;background:linear-gradient(135deg,#1a3a5c,#0a0e14)}
+  .card-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+  .card:hover .card-img img{transform:scale(1.06)}
+  .card-tag{position:absolute;top:12px;left:12px;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.08em;
+    text-transform:uppercase;background:rgba(8,9,12,.6);color:#fff;border-radius:980px;padding:5px 11px;backdrop-filter:blur(8px)}
+  .card-body{padding:18px 20px 22px}
+  .card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .card-name{font-family:var(--font-display);font-weight:600;font-size:1.15rem;letter-spacing:-.02em}
+  .card-loc{font-size:12.5px;color:var(--muted-2);margin-top:3px}
+  .card-trust{font-family:var(--font-mono);font-size:12px;color:var(--terra);flex:none}
+  .card-desc{font-size:.92rem;color:var(--muted);margin-top:12px;line-height:1.5}
+
+  /* ---------- STATS ---------- */
+  .stats-sec{background:var(--bg-2)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:50px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{text-align:center}
+  .stat .n{font-family:var(--font-display);font-weight:700;font-size:clamp(2.4rem,5vw,3.6rem);letter-spacing:-.04em}
+  .stat .n em{color:var(--terra);font-style:normal}
+  .stat .l{font-size:13px;color:var(--muted);margin-top:6px;font-weight:400}
+
+  /* ---------- CTA ---------- */
+  .cta{background:var(--night);color:#fff;text-align:center;border-radius:0}
+  .cta .sec-title{color:#fff}
+  .cta-form{display:flex;gap:10px;max-width:460px;margin:34px auto 0}
+  .cta-form input{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:980px;
+    color:#fff;padding:15px 22px;font-size:15px;outline:none;font-family:var(--font-body)}
+  .cta-form input:focus{border-color:var(--terra)}
+  .cta-form input::placeholder{color:rgba(255,255,255,.45)}
+  .cta-note{margin-top:16px;font-size:12.5px;color:rgba(255,255,255,.45)}
+
+  /* ---------- IGO MICE BAND ---------- */
+  .igo-band{padding:clamp(80px,12vh,140px) 0;background:
+    radial-gradient(120% 100% at 50% 0%, #14233a 0%, transparent 60%),
+    linear-gradient(180deg,#0a0e14,#08090c);color:#fff;position:relative;overflow:hidden}
+  .igo-band::before{content:'';position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background:radial-gradient(60% 50% at 50% 60%, rgba(212,175,111,.12), transparent 70%)}
+  .igo-wordmark{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(3.4rem,13vw,9rem);line-height:.9;margin-top:14px;
+    background:linear-gradient(180deg,#fff 0%,#d4af6f 130%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .igo-wordmark span{display:inline-block;margin-left:.12em;color:transparent;
+    -webkit-text-stroke:1.5px rgba(212,175,111,.85)}
+  .igo-band-desc{max-width:600px;margin:26px auto 0;color:rgba(255,255,255,.62);font-size:1.06rem;line-height:1.6;font-weight:350}
+  .igo-band-desc b{color:var(--gold);font-weight:600}
+
+  /* ---------- FOOTER ---------- */
+  footer{background:var(--black);color:rgba(255,255,255,.6);padding:64px 0 40px}
+  .foot-top{display:flex;justify-content:space-between;align-items:flex-start;gap:40px;flex-wrap:wrap}
+  .foot-brand{font-family:var(--font-display);font-weight:700;font-size:1.5rem;color:#fff;letter-spacing:-.02em}
+  .foot-brand small{display:block;font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:.5;margin-top:4px}
+  .foot-cols{display:flex;gap:60px;flex-wrap:wrap}
+  .foot-col h5{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4);margin:0 0 14px;font-weight:500}
+  .foot-col a{display:block;font-size:13.5px;color:rgba(255,255,255,.65);margin-bottom:9px;transition:color .2s}
+  .foot-col a:hover{color:#fff}
+  .foot-bottom{margin-top:54px;padding-top:24px;border-top:1px solid rgba(255,255,255,.1);
+    display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:rgba(255,255,255,.4)}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">BirTurlaGel<small>an <b>IGO MICE</b> company</small></a>
+    <div class="nav-links">
+      <a href="#nasil">Nasıl çalışır</a>
+      <a href="#oteller">Oteller</a>
+      <a href="#manifesto">Felsefe</a>
+      <a class="nav-cta" href="#dene">Hemen dene</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO (scroll-driven video) -->
+<header class="hero" id="top">
+  <div class="hero-stage">
+    <div class="hero-fallback"></div>
+    <video class="hero-video" id="heroVideo" muted playsinline preload="auto"
+           poster="assets/hero-poster.jpg">
+      <source src="assets/hero.mp4" type="video/mp4" />
+    </video>
+    <div class="hero-mask"></div>
+    <div class="hero-grain"></div>
+
+    <div class="hero-content" id="heroContent">
+      <div class="igo-present">
+        <span class="igo-line"></span>
+        <span class="igo-mark">IGO&nbsp;MICE</span>
+        <span class="igo-line"></span>
+      </div>
+      <div class="igo-sub">sunar — bir IGO MICE girişimi</div>
+      <h1 class="hero-h1">Booking liste verir,<br><em>biz karar veririz.</em></h1>
+      <p class="hero-sub">Tek bir cümle yaz. Bütçeni, ruh halini ve seyahat kişiliğini okuyup sana yalnızca üç öneri sunarız — her birinin nedeni açık.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#dene">Eşleştirmeyi başlat →</a>
+        <a class="btn btn-ghost" href="#nasil">Nasıl çalışır</a>
+      </div>
+    </div>
+
+    <div class="scroll-cue"><span>kaydır</span><span class="line"></span></div>
+  </div>
+</header>
+
+<!-- MANIFESTO -->
+<section class="block manifesto center" id="manifesto">
+  <div class="wrap">
+    <span class="kicker reveal">Felsefe</span>
+    <p class="lead reveal" data-d="1">Saatlerce arama, onlarca sekme, yorgun karar — yok.<br>Sana <em>kararı</em> getiriyoruz; listeyi değil.</p>
+    <div class="compare">
+      <div class="col reveal" data-d="1">
+        <h4>Klasik yöntem</h4>
+        <p>47 sayfa otel, 200 yorum, çelişen fiyatlar. Saatler sonra hâlâ emin değilsin.</p>
+      </div>
+      <div class="vs reveal" data-d="2">karşı</div>
+      <div class="col us reveal" data-d="3">
+        <h4>BirTurlaGel</h4>
+        <p>Bir cümle. Üç öneri. Her biri uygunluk, güven skoru ve fiyat zekâsıyla gerekçeli.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI CONSOLE -->
+<section class="block console-sec center" id="dene">
+  <div class="wrap">
+    <span class="kicker reveal">Canlı asistan</span>
+    <h2 class="sec-title reveal" data-d="1">Nasıl bir tatil istiyorsun?</h2>
+    <p class="sec-desc reveal" data-d="2">Cümleni yaz; yapay zekâ kişiliğini ve bütçeni anlayıp gerekçeli üç otel seçsin.</p>
+
+    <div class="console reveal" data-d="2">
+      <div class="console-bar">
+        <span class="dot live"></span><span class="dot"></span><span class="dot"></span>
+        <span class="src" id="engineSrc">motor: yerel</span>
+      </div>
+      <div class="console-input">
+        <input id="chatInput" type="text" placeholder="Örn: 4 kişilik aile, sakin, deniz kenarı, helal, 7 gün…" autocomplete="off" />
+        <button class="console-send" id="chatSend" aria-label="Sor">→</button>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="stream" id="stream"></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTOMATION / HOW -->
+<section class="block center" id="nasil">
+  <div class="wrap">
+    <span class="kicker reveal">Süreç</span>
+    <h2 class="sec-title reveal" data-d="1">Üç adımda otomatik eşleştirme</h2>
+    <p class="sec-desc reveal" data-d="2">Arama motoru değil; karar motoru. Sıralamayı sen değil, sistem yapar.</p>
+    <div class="steps">
+      <div class="step reveal" data-d="1">
+        <div class="num">01 — GİRDİ</div>
+        <h3>Cümleni anla</h3>
+        <p>Bütçe, ruh hali, kişilik ve kısıtlar (helal, sessiz, aile) doğal dilden çıkarılır.</p>
+      </div>
+      <div class="step reveal" data-d="2">
+        <div class="num">02 — ZEKÂ</div>
+        <h3>Uygunluğu skorla</h3>
+        <p>Her otel; güven skoru, fiyat zekâsı ve yorum özeti ile 0–100 arası eşleştirilir.</p>
+      </div>
+      <div class="step reveal" data-d="3">
+        <div class="num">03 — KARAR</div>
+        <h3>Üç öneri sun</h3>
+        <p>Seçim paradoksunu ortadan kaldırırız: yalnızca üç otel, her biri gerekçeli.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CATALOGUE -->
+<section class="block stats-sec center" id="oteller" style="background:var(--bg)">
+  <div class="wrap">
+    <span class="kicker reveal">Koleksiyon</span>
+    <h2 class="sec-title reveal" data-d="1">Özenle seçilmiş oteller</h2>
+    <p class="sec-desc reveal" data-d="2">Aile dostu, helal, sessiz öncelikli. Alkolsüz ve aldatıcı fotoğrafsız.</p>
+    <div class="cat-grid" id="catGrid"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="block stats-sec center">
+  <div class="wrap">
+    <span class="kicker reveal">Neden BirTurlaGel</span>
+    <div class="stats">
+      <div class="stat reveal" data-d="1"><div class="n"><em>3</em></div><div class="l">öneri — fazlası yok</div></div>
+      <div class="stat reveal" data-d="2"><div class="n">0–100</div><div class="l">güven skoru</div></div>
+      <div class="stat reveal" data-d="3"><div class="n"><em>%100</em></div><div class="l">alkolsüz · helal odaklı</div></div>
+      <div class="stat reveal" data-d="4"><div class="n">1 cümle</div><div class="l">tek girdi yeter</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="block cta center">
+  <div class="wrap">
+    <span class="kicker reveal" style="color:rgba(255,255,255,.5)">Erken erişim</span>
+    <h2 class="sec-title reveal" data-d="1">Bir sonraki tatilini bize bırak</h2>
+    <p class="sec-desc reveal" data-d="2" style="color:rgba(255,255,255,.6)">Lansmanda ilk sen haberdar ol. Spam yok, sadece davet.</p>
+    <form class="cta-form reveal" data-d="2" onsubmit="event.preventDefault();this.querySelector('input').value='';this.querySelector('input').placeholder='Teşekkürler — listedesin ✓'">
+      <input type="email" placeholder="e-posta adresin" required />
+      <button class="btn btn-primary" type="submit" style="box-shadow:none">Katıl</button>
+    </form>
+    <p class="cta-note">an IGO MICE company · biturlagel.com</p>
+  </div>
+</section>
+
+<!-- IGO MICE ÜST MARKA ŞERİDİ -->
+<section class="igo-band center">
+  <div class="wrap">
+    <span class="kicker reveal" style="color:var(--gold);justify-content:center">Üst marka</span>
+    <div class="igo-wordmark reveal" data-d="1">IGO<span>MICE</span></div>
+    <p class="igo-band-desc reveal" data-d="2">BirTurlaGel, kurumsal etkinlik ve seyahatte uzman <b>IGO MICE</b> ekosisteminin yapay zekâ destekli seyahat markasıdır. Meetings · Incentives · Conferences · Exhibitions.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div>
+        <div class="foot-brand">BirTurlaGel<small>an <b style="color:var(--gold)">IGO MICE</b> company</small></div>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>Ürün</h5>
+          <a href="#dene">AI eşleştirme</a>
+          <a href="#oteller">Oteller</a>
+          <a href="#nasil">Nasıl çalışır</a>
+        </div>
+        <div class="foot-col">
+          <h5>Kurumsal</h5>
+          <a href="#manifesto">Felsefe</a>
+          <a href="#dene">Erken erişim</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© MMXXVI · IGO MICE · BirTurlaGel™ · Tüm hakları saklıdır</span>
+      <span>Aile dostu · helal · alkolsüz</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ----------------- VERİ: oteller ----------------- */
+const HOTELS = [
+  {id:'h1', name:'Sahil Sükûn Resort', loc:'Antalya · Side', tag:'Deniz', trust:96, traits:['aile','deniz','sessiz','helal'], desc:'Özel plaj, geniş aile odaları, mescit ve sessiz saat uygulaması.'},
+  {id:'h2', name:'Çınar Konak', loc:'Bursa · Cumalıkızık', tag:'Doğa', trust:93, traits:['doğa','huzur','kültür'], desc:'Tarihî köyde restore konak; orman yürüyüşleri ve yöresel kahvaltı.'},
+  {id:'h3', name:'Mavi Liman Suites', loc:'Muğla · Bodrum', tag:'Butik', trust:91, traits:['butik','deniz','romantik'], desc:'Koy manzaralı sade süitler; alkolsüz, sakin bir mahalle dokusu.'},
+  {id:'h4', name:'Toros Yaylası Lodge', loc:'Mersin · Çamlıyayla', tag:'Yayla', trust:89, traits:['doğa','serin','aile'], desc:'Yüksek rakım, çam kokusu; çocuklar için güvenli geniş bahçe.'},
+  {id:'h5', name:'Beyaz İncir Otel', loc:'İzmir · Çeşme', tag:'Deniz', trust:90, traits:['deniz','aile','sakin'], desc:'Sığ plaj, çocuk havuzu, helal mutfak ve erken kahvaltı.'},
+  {id:'h6', name:'Medine Bahçe Hotel', loc:'Konya · Merkez', tag:'Kültür', trust:94, traits:['kültür','manevi','sessiz'], desc:'Mevlana’ya yürüme mesafesi; huzurlu avlu ve okuma köşesi.'},
+  {id:'h7', name:'Karadeniz Yeşil Vadi', loc:'Rize · Ayder', tag:'Yayla', trust:88, traits:['doğa','serin','huzur'], desc:'Sis altında ahşap bungalovlar; şelale ve yayla kahvaltısı.'},
+  {id:'h8', name:'Saklı Bahçe Konağı', loc:'Nevşehir · Ürgüp', tag:'Butik', trust:92, traits:['kültür','butik','romantik'], desc:'Mağara odalar, balon manzarası; sessiz ve mahrem teras.'},
+  {id:'h9', name:'Deniz Yıldızı Aile', loc:'Antalya · Belek', tag:'Deniz', trust:95, traits:['aile','deniz','aquapark'], desc:'Çocuk kulübü, kapalı havuz, geniş aile suitleri; alkolsüz konsept.'},
+  {id:'h10', name:'Efes Asma Otel', loc:'İzmir · Selçuk', tag:'Kültür', trust:87, traits:['kültür','sakin','butik'], desc:'Antik kente yakın; bağ manzaralı sessiz bahçe ve yöresel sofra.'},
+  {id:'h11', name:'Uludağ Kar Konak', loc:'Bursa · Uludağ', tag:'Kış', trust:90, traits:['kış','aile','doğa'], desc:'Pistlere sıfır; şömineli aile odaları, sıcak çorba ikramı.'},
+  {id:'h12', name:'Göl Kıyısı Huzur', loc:'Sakarya · Sapanca', tag:'Doğa', trust:89, traits:['doğa','huzur','romantik'], desc:'Göl manzaralı sessiz bungalovlar; bisiklet ve sabah yürüyüşü.'}
+];
+
+/* ----------------- KATALOG render ----------------- */
+const catGrid = document.getElementById('catGrid');
+catGrid.innerHTML = HOTELS.slice(0,9).map(h => `
+  <article class="card reveal" data-id="${h.id}">
+    <div class="card-img">
+      <img src="assets/hotels/${h.id}.jpg" alt="${h.name}"
+           onerror="this.style.display='none'">
+      <span class="card-tag">${h.tag}</span>
+    </div>
+    <div class="card-body">
+      <div class="card-top">
+        <div><div class="card-name">${h.name}</div><div class="card-loc">${h.loc}</div></div>
+        <div class="card-trust">★ ${h.trust}</div>
+      </div>
+      <p class="card-desc">${h.desc}</p>
+    </div>
+  </article>`).join('');
+
+/* ----------------- ÖRNEK çipler ----------------- */
+const EXAMPLES = [
+  '4 kişilik aile, sakin, deniz kenarı, helal',
+  'Doğada huzur, serin bir yayla, kalabalık yok',
+  'Kültür gezisi, sessiz butik otel, romantik',
+  'Çocuklu, havuzlu, alkolsüz, 7 gün'
+];
+const chips = document.getElementById('chips');
+chips.innerHTML = EXAMPLES.map(e=>`<button class="chip">${e}</button>`).join('');
+chips.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{input.value=c.textContent;run();});
+
+/* ----------------- EŞLEŞTİRME ----------------- */
+const input = document.getElementById('chatInput');
+const stream = document.getElementById('stream');
+const engineSrc = document.getElementById('engineSrc');
+document.getElementById('chatSend').onclick = run;
+input.addEventListener('keydown', e=>{ if(e.key==='Enter') run(); });
+
+function localEngine(q){
+  const t = q.toLowerCase();
+  const want = [];
+  const map = {deniz:['deniz','plaj','sahil','kum'],aile:['aile','çocuk','4 kişi','çocuklu'],
+    sessiz:['sessiz','sakin','huzur','kalabalık yok'],doğa:['doğa','yayla','orman','göl','serin'],
+    kültür:['kültür','tarih','antik','gez'],romantik:['romantik','bal ayı','çift'],
+    helal:['helal','alkolsüz','mescit'],kış:['kayak','kar','kış'],butik:['butik','sade','mahrem']};
+  for(const [k,arr] of Object.entries(map)) if(arr.some(w=>t.includes(w))) want.push(k);
+  const scored = HOTELS.map(h=>{
+    let s=55;
+    h.traits.forEach(tr=>{ if(want.includes(tr)) s+=14; });
+    s += Math.min(8, h.trust-88);
+    return {...h, score:Math.min(99,s)};
+  }).sort((a,b)=>b.score-a.score).slice(0,3);
+  return {understanding:`İsteğin: ${want.length?want.join(', '):'genel'} odaklı bir tatil.`,
+    picks:scored.map(h=>({id:h.id,score:h.score,why:whyText(h,want)}))};
+}
+function whyText(h,want){
+  const hit = h.traits.filter(t=>want.includes(t));
+  const base = hit.length ? `${hit.join(', ')} beklentine birebir uyuyor.` : 'Genel uyum yüksek.';
+  return `${base} ${h.desc}`;
+}
+
+async function run(){
+  const q = input.value.trim();
+  if(!q) return;
+  stream.innerHTML = `<div class="understanding">↻ düşünüyorum…</div>`;
+  let data, src='yerel';
+  try{
+    const r = await fetch('/api/match',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({query:q,hotels:HOTELS})});
+    if(r.ok){ data = await r.json(); src='Claude'; } else throw 0;
+  }catch{ data = localEngine(q); }
+  engineSrc.textContent = `motor: ${src}`;
+  render(data);
+}
+
+function render(data){
+  const byId = Object.fromEntries(HOTELS.map(h=>[h.id,h]));
+  const picks = (data.picks||[]).map(p=>({...byId[p.id], ...p})).filter(p=>p.name);
+  stream.innerHTML =
+    `<div class="understanding">“${data.understanding||''}”</div>` +
+    picks.map((p,i)=>`
+      <div class="rec" style="animation-delay:${i*.08}s">
+        <img class="rec-img" src="assets/hotels/${p.id}.jpg" alt="" onerror="this.style.background='linear-gradient(135deg,#1a3a5c,#b94a2c)';this.removeAttribute('src')">
+        <div class="rec-body">
+          <div class="rec-top"><span class="rec-name">${p.name}</span><span class="rec-score">${p.score} / 100</span></div>
+          <div class="rec-loc">${p.loc||''}</div>
+          <div class="rec-why">${p.why||''}</div>
+        </div>
+      </div>`).join('');
+}
+
+/* ----------------- NAV glass ----------------- */
+const nav = document.getElementById('nav');
+addEventListener('scroll', ()=> nav.classList.toggle('scrolled', scrollY>40), {passive:true});
+
+/* ----------------- REVEAL ----------------- */
+const io = new IntersectionObserver((es)=>es.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} }),{threshold:.14});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ----------------- SCROLL-DRIVEN HERO VIDEO ----------------- */
+(function(){
+  const hero = document.querySelector('.hero');
+  const video = document.getElementById('heroVideo');
+  const content = document.getElementById('heroContent');
+  let duration = 0, target = 0, current = 0, raf = null, hasVideo = false;
+
+  video.addEventListener('loadedmetadata', ()=>{
+    duration = video.duration || 0;
+    if(duration && isFinite(duration)){ hasVideo = true; video.classList.add('ready'); video.pause(); }
+  });
+  // video yüklenemezse fallback gradyan görünür kalır (zaten arkada)
+  video.addEventListener('error', ()=>{ hasVideo = false; });
+
+  function progress(){
+    const rect = hero.getBoundingClientRect();
+    const total = hero.offsetHeight - innerHeight;
+    const p = Math.min(1, Math.max(0, -rect.top / total));
+    return p;
+  }
+
+  function tick(){
+    const p = progress();
+    // metin: kaydırdıkça yumuşakça yüksel + soluklaş
+    content.style.transform = `translateY(${p*-60}px) scale(${1 - p*0.06})`;
+    content.style.opacity = String(Math.max(0, 1 - p*1.5));
+
+    if(hasVideo && duration){
+      target = p * duration;
+      current += (target - current) * 0.12;      // lerp → pürüzsüz
+      if(Math.abs(target-current) > 0.001){
+        try{ video.currentTime = current; }catch(e){}
+      }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
