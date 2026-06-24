@@ -7,7 +7,7 @@
 //   node generate-media.mjs hotels     # sadece otel görselleri
 //   node generate-media.mjs hero       # sadece hero görseli + videosu
 //
-// İçerik kuralı: aile dostu, helal, alkolsüz, aldatıcı olmayan gerçekçi sahneler.
+// İçerik kuralı: aile dostu, alkolsüz, aldatıcı olmayan gerçekçi sahneler.
 
 import { writeFile, mkdir } from 'node:fs/promises';
 

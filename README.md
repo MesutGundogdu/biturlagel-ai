@@ -1,4 +1,4 @@
-# BirTurlaGel — `an IGO MICE company`
+# BirTurlaGel — `an I'GO MİCE & TRAVEL company`
 
 Apple-grade, ortalanmış, business/otomasyon estetiğinde AI otel eşleştirme sitesi.
 **Scroll-driven hero videosu** (kaydırdıkça pürüzsüz ilerler) + okunabilirlik maskesi.
@@ -45,5 +45,5 @@ netlify deploy --prod --dir=.
 - `ANTHROPIC_API_KEY` — gerçek Claude eşleştirmesi için (yoksa yerel motor devrede).
 
 ## Marka
-**BirTurlaGel · an IGO MICE company** — üst marka **IGO MICE** hero, ekosistem şeridi ve footer'da vurgulu.
-İçerik kuralı: aile dostu · helal · alkolsüz · sessiz öncelikli.
+**BirTurlaGel · an I'GO MİCE & TRAVEL company** — üst marka **I'GO MİCE & TRAVEL** hero, ekosistem şeridi ve footer'da vurgulu.
+İçerik kuralı: aile dostu · alkolsüz · sessiz öncelikli.
