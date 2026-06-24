@@ -128,6 +128,32 @@
     text-shadow:0 0 24px rgba(212,175,111,.45);white-space:nowrap}
   .igo-sub{font-family:var(--font-mono);font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;
     color:rgba(255,255,255,.6);margin-bottom:26px}
+  /* CANLI YAPAY ZEKÂ rozeti */
+  .hero-live{display:inline-flex;align-items:center;gap:9px;margin:14px 0 26px;
+    font-family:var(--font-mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;
+    color:rgba(255,255,255,.9);background:rgba(221,98,64,.16);border:1px solid rgba(221,98,64,.45);
+    border-radius:980px;padding:8px 16px;backdrop-filter:blur(8px)}
+  .live-dot{width:8px;height:8px;border-radius:50%;background:var(--terra);box-shadow:0 0 0 0 var(--terra);animation:pulse 2s infinite}
+  /* HERO AI EŞLEŞTİRME KUTUSU */
+  .hero-ai{display:flex;align-items:center;gap:8px;width:min(560px,92vw);margin:36px auto 0;
+    background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.30);border-radius:980px;
+    padding:7px 7px 7px 20px;backdrop-filter:blur(14px) saturate(160%);
+    box-shadow:0 20px 60px -20px rgba(0,0,0,.6);transition:border-color .3s,box-shadow .3s}
+  .hero-ai:focus-within{border-color:var(--terra);box-shadow:0 24px 70px -18px rgba(221,98,64,.5)}
+  .hero-ai-ic{color:var(--gold);font-size:16px;flex:none}
+  .hero-ai input{flex:1;background:transparent;border:0;outline:0;color:#fff;font-family:var(--font-body);
+    font-size:16px;min-width:0}
+  .hero-ai input::placeholder{color:rgba(255,255,255,.6)}
+  .hero-ai button{flex:none;background:#fff;color:var(--ink);border:0;border-radius:980px;
+    font-family:var(--font-body);font-weight:600;font-size:14.5px;padding:13px 22px;cursor:pointer;
+    white-space:nowrap;transition:transform .2s var(--ease),background .25s,color .25s}
+  .hero-ai button:hover{transform:scale(1.03);background:var(--terra);color:#fff}
+  .hero-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:18px;width:min(620px,94vw)}
+  .hero-chips button{font-size:12.5px;color:rgba(255,255,255,.82);background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.18);border-radius:980px;padding:7px 14px;cursor:pointer;
+    backdrop-filter:blur(6px);transition:background .2s,color .2s,border-color .2s}
+  .hero-chips button:hover{background:var(--terra);color:#fff;border-color:transparent}
+  @media(max-width:520px){.hero-ai button{padding:13px 16px}.hero-ai{padding-left:16px}}
   .hero-h1{font-size:clamp(2.7rem,8.2vw,6.6rem);font-weight:600;letter-spacing:-.035em;
     line-height:.98;max-width:14ch;text-shadow:0 2px 40px rgba(0,0,0,.4)}
   .hero-h1 em{font-style:italic;font-weight:400;color:var(--gold)}
@@ -315,13 +341,16 @@
         <span class="igo-mark">IGO&nbsp;MICE</span>
         <span class="igo-line"></span>
       </div>
-      <div class="igo-sub">sunar — bir IGO MICE girişimi</div>
-      <h1 class="hero-h1">Booking liste verir,<br><em>biz karar veririz.</em></h1>
-      <p class="hero-sub">Tek bir cümle yaz. Bütçeni, ruh halini ve seyahat kişiliğini okuyup sana yalnızca üç öneri sunarız — her birinin nedeni açık.</p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#dene">Eşleştirmeyi başlat →</a>
-        <a class="btn btn-ghost" href="#nasil">Nasıl çalışır</a>
-      </div>
+      <div class="hero-live"><span class="live-dot"></span>Canlı yapay zekâ eşleştirme</div>
+      <h1 class="hero-h1">Yapay zekâ,<br><em>üç mükemmel oteli</em><br>saniyeler içinde seçer.</h1>
+      <p class="hero-sub">Booking liste verir, biz karar veririz. Tek bir cümle yaz — yapay zekâ bütçeni ve ruh halini okuyup sana yalnızca üçünü eşleştirsin.</p>
+
+      <form class="hero-ai" id="heroAi" autocomplete="off">
+        <span class="hero-ai-ic">✦</span>
+        <input id="heroInput" type="text" placeholder="Nasıl bir tatil istiyorsun? Bir cümleyle yaz…" />
+        <button type="submit" aria-label="Eşleştir">Eşleştir&nbsp;→</button>
+      </form>
+      <div class="hero-chips" id="heroChips"></div>
     </div>
 
     <div class="scroll-cue"><span>kaydır</span><span class="line"></span></div>
@@ -350,9 +379,9 @@
 <!-- AI CONSOLE -->
 <section class="block console-sec center" id="dene">
   <div class="wrap">
-    <span class="kicker reveal">Canlı asistan</span>
-    <h2 class="sec-title reveal" data-d="1">Nasıl bir tatil istiyorsun?</h2>
-    <p class="sec-desc reveal" data-d="2">Cümleni yaz; yapay zekâ kişiliğini ve bütçeni anlayıp gerekçeli üç otel seçsin.</p>
+    <span class="kicker reveal">Eşleştirme sonuçların</span>
+    <h2 class="sec-title reveal" data-d="1">Yapay zekânın üç seçimi</h2>
+    <p class="sec-desc reveal" data-d="2">Yukarıda yazdığın cümle burada gerekçeli üç otele dönüşür — dilersen yeniden dene.</p>
 
     <div class="console reveal" data-d="2">
       <div class="console-bar">
@@ -514,6 +543,23 @@ const EXAMPLES = [
 const chips = document.getElementById('chips');
 chips.innerHTML = EXAMPLES.map(e=>`<button class="chip">${e}</button>`).join('');
 chips.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{input.value=c.textContent;run();});
+
+/* HERO içi canlı AI eşleştirme — yazıp gönder, sonuçlara kay */
+const heroChips = document.getElementById('heroChips');
+heroChips.innerHTML = EXAMPLES.slice(0,3).map(e=>`<button>${e}</button>`).join('');
+function heroMatch(q){
+  if(!q || !q.trim()) return;
+  input.value = q.trim();
+  run();
+  document.getElementById('dene').scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.getElementById('heroAi').addEventListener('submit', e=>{
+  e.preventDefault();
+  heroMatch(document.getElementById('heroInput').value);
+});
+heroChips.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+  document.getElementById('heroInput').value=b.textContent; heroMatch(b.textContent);
+});
 
 /* ----------------- EŞLEŞTİRME ----------------- */
 const input = document.getElementById('chatInput');
