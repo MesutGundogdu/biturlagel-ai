@@ -22,8 +22,16 @@ const M = {
   t2v:   'fal-ai/kling-video/v2.1/standard/text-to-video',
 };
 
-const STYLE = 'cinematic photography, natural soft light, warm premium tones, Apple keynote aesthetic, ' +
-  'family-friendly, modest, no alcohol, no people drinking, realistic not deceptive, ultra detailed, 8k';
+// Otel kartları: gerçek destinasyon + rüya gibi premium sinematik ışık
+const STYLE = 'cinematic travel photography, dreamy premium atmosphere, soft golden-hour light, ' +
+  'subtle ethereal glow, gentle mist, refined Apple keynote aesthetic, family-friendly, no alcohol, ' +
+  'realistic not deceptive, ultra detailed, 8k';
+
+// Hero: yapay zekâ × seyahat × uzay füzyonu (marka ruhu)
+const COSMIC = 'a breathtaking cinematic fusion of artificial intelligence, travel and the cosmos — ' +
+  'glowing constellation lines and softly floating luminous particles forming travel routes like a ' +
+  'neural network across a deep starry nebula, warm gold and teal tones, ethereal, futuristic yet ' +
+  'serene, premium Apple keynote aesthetic, ultra detailed, 8k, no text, no logos';
 
 const HOTELS = [
   ['h1','Mediterranean seaside family resort, private sandy beach, calm turquoise sea, Antalya Side, golden hour'],
@@ -37,10 +45,12 @@ const HOTELS = [
   ['h9','large family resort with indoor pool and kids club, Belek Antalya, bright clean modern'],
 ];
 
-const HERO_STILL = 'breathtaking aerial view of a serene Turkish coastline luxury family resort at sunrise, ' +
-  'calm sea, soft mist, cinematic wide shot, ' + STYLE;
-const HERO_MOTION = 'slow smooth cinematic drone shot gently flying forward over a calm Turkish coastline resort at sunrise, ' +
-  'subtle camera movement, peaceful, premium travel film';
+const HERO_STILL = COSMIC + ', the luminous travel routes descend through golden clouds and open onto ' +
+  'a serene dreamlike Turkish coastline resort at sunrise far below, wide cinematic establishing shot';
+const HERO_MOTION = 'slow smooth cinematic camera flight: starting among glowing constellations and ' +
+  'drifting AI light-particles in a cosmic nebula, gently descending through golden clouds and ' +
+  'revealing a serene Turkish coastline resort at sunrise far below; dreamy travel-meets-space ' +
+  'atmosphere, subtle particle motion, premium film, no text, no logos';
 
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
