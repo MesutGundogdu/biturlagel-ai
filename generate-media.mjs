@@ -55,6 +55,31 @@ const HERO_MOTION = 'slow smooth cinematic camera flight: starting among glowing
   'revealing a serene Turkish coastline resort at sunrise far below; dreamy travel-meets-space ' +
   'atmosphere, subtle particle motion, premium film, no text, no logos';
 
+// --- TANITIM (promo) içeriği: çok ilgi çekici, marka-uyumlu ---
+const PROMO_VIDEO = 'cinematic premium travel brand sizzle: sweeping aerial shots transitioning between ' +
+  'breathtaking Turkish destinations — Cappadocia hot air balloons at dawn, turquoise Mediterranean ' +
+  'coast, misty green highlands, Istanbul Bosphorus at twilight — interwoven with glowing AI ' +
+  'constellation lines and luminous particles forming travel routes like a neural network, warm gold ' +
+  'and teal tones, ethereal, futuristic yet serene, Apple keynote aesthetic, no text, no logos';
+
+const PROMO_IMAGES = [
+  ['p01', 'breathtaking Cappadocia at sunrise, dozens of hot air balloons over fairy chimneys, dreamy golden light'],
+  ['p02', 'turquoise Mediterranean coastline with a hidden cove and pine trees, aerial, crystal clear water'],
+  ['p03', 'Pamukkale white travertine terraces with turquoise pools at golden hour, serene'],
+  ['p04', 'Istanbul Bosphorus at twilight, silhouettes of minarets, soft city glow, cinematic'],
+  ['p05', 'a serene infinity pool overlooking the calm sea at sunset, luxury minimal resort, no people'],
+  ['p06', 'misty green mountain plateau with wooden lodges and pine forest, fresh cool morning'],
+  ['p07', 'cozy elegant family suite with sea view balcony, warm light, premium interior'],
+  ['p08', 'starry desert night camp with glowing lanterns and a calm campfire, peaceful, modest'],
+  ['p09', 'Bodrum white cubic architecture with bougainvillea, bright Aegean blue, refined'],
+  ['p10', 'autumn forest cabin by a calm lake, golden leaves, soft reflective water, tranquil'],
+  ['p11', 'a luxury spa with candles and calm water, soft steam, serene wellness atmosphere'],
+  ['p12', 'futuristic AI travel concept: a glowing holographic map of the world with constellation routes and light particles, premium, dark elegant background'],
+  ['p13', 'cosmic fusion of travel and artificial intelligence: a dreamy nebula opening onto a coastline, luminous routes descending from the stars'],
+  ['p14', 'aerial of a calm Aegean beach with sun umbrellas in neat rows, golden hour, inviting'],
+  ['p15', 'a traveler silhouette watching a breathtaking mountain sunrise, sense of wonder, modest, cinematic'],
+];
+
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function fal(path, opts = {}) {
@@ -133,10 +158,35 @@ async function heroVideo() {
   await save(url, 'assets/hero.mp4');
 }
 
+async function promoImages() {
+  await mkdir('assets/promo', { recursive: true });
+  console.log('\n→ Tanıtım görselleri (Nano Banana):');
+  for (const [id, prompt] of PROMO_IMAGES) {
+    console.log(`  ${id}…`);
+    await genImage(prompt, `assets/promo/${id}.jpg`, '3:2');
+  }
+}
+
+async function promoVideo() {
+  await mkdir('assets', { recursive: true });
+  console.log('\n→ Tanıtım videosu (Kling):');
+  const result = await falClient.subscribe(M.t2v, {
+    input: { prompt: PROMO_VIDEO, duration: '5', aspect_ratio: '16:9' },
+    logs: false,
+    onQueueUpdate: (u) => { if (u.status) process.stdout.write(`\r     ${u.status}            `); },
+  });
+  process.stdout.write('\r');
+  const url = result?.data?.video?.url || result?.video?.url;
+  if (!url) throw new Error('promo video yok: ' + JSON.stringify(result).slice(0, 200));
+  await save(url, 'assets/promo.mp4');
+}
+
 const task = process.argv[2] || 'all';
 (async () => {
   if (task === 'all' || task === 'hero' || task === 'poster') await heroPoster();
   if (task === 'all' || task === 'hero' || task === 'video')  await heroVideo();
   if (task === 'all' || task === 'hotels') await hotels();
+  if (task === 'promo' || task === 'promo-vid') await promoVideo();
+  if (task === 'promo' || task === 'promo-img') await promoImages();
   console.log('\n✓ bitti — index.html artık gerçek medyayı kullanır.\n');
 })().catch(e => { console.error('\n✗', e.message, '\n'); process.exit(1); });

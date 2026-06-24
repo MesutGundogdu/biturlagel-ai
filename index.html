@@ -301,6 +301,27 @@
   .stat .n em{color:var(--terra);font-style:normal}
   .stat .l{font-size:13px;color:var(--muted);margin-top:6px;font-weight:400}
 
+  /* ---------- GALLERY / PROMO ---------- */
+  .gallery-sec{background:var(--night);color:#fff;overflow:hidden}
+  .gallery-sec .sec-desc{color:rgba(255,255,255,.6)}
+  .gallery-sec .kicker{color:rgba(255,255,255,.55)}
+  .promo-video{position:relative;max-width:940px;margin:44px auto 6px;border-radius:24px;overflow:hidden;
+    box-shadow:0 50px 100px -34px rgba(0,0,0,.85);border:1px solid rgba(255,255,255,.14)}
+  .promo-video video{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;background:#000}
+  .promo-video .badge{position:absolute;top:16px;left:16px;font-family:var(--font-mono);font-size:11px;
+    letter-spacing:.16em;text-transform:uppercase;color:#fff;background:rgba(8,9,12,.55);
+    border:1px solid rgba(255,255,255,.2);border-radius:980px;padding:6px 13px;backdrop-filter:blur(8px)}
+  .marquee{margin-top:18px;overflow:hidden;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+    mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+  .marquee-track{display:flex;gap:16px;width:max-content;animation:slide 70s linear infinite}
+  .marquee.rev .marquee-track{animation-direction:reverse;animation-duration:90s}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  .marquee-track img{height:clamp(150px,22vw,240px);aspect-ratio:3/2;object-fit:cover;border-radius:14px;
+    flex:none;border:1px solid rgba(255,255,255,.08);transition:transform .4s var(--ease),filter .4s}
+  .marquee-track img:hover{transform:scale(1.04);filter:brightness(1.1)}
+  @keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
   /* ---------- CTA ---------- */
   .cta{background:var(--night);color:#fff;text-align:center;border-radius:0}
   .cta .sec-title{color:#fff}
@@ -349,6 +370,7 @@
     <div class="nav-links">
       <a href="#nasil">Nasıl çalışır</a>
       <a href="#oteller">Oteller</a>
+      <a href="#galeri">Galeri</a>
       <a href="#manifesto">Felsefe</a>
       <a class="nav-cta" href="#dene">Hemen dene</a>
     </div>
@@ -483,6 +505,21 @@
   </div>
 </section>
 
+<!-- GALLERY / PROMO -->
+<section class="block gallery-sec center" id="galeri">
+  <div class="wrap">
+    <span class="kicker reveal">Galeri</span>
+    <h2 class="sec-title reveal" data-d="1">İlham veren kareler</h2>
+    <p class="sec-desc reveal" data-d="2">Yapay zekânın gözünden dünya — kozmik bir bakışla, sinematik bir tatil hissi.</p>
+    <div class="promo-video reveal" data-d="2">
+      <span class="badge">Tanıtım filmi</span>
+      <video src="assets/promo.mp4" autoplay muted loop playsinline poster="assets/promo/p01.jpg"></video>
+    </div>
+  </div>
+  <div class="marquee reveal"><div class="marquee-track" id="mq1"></div></div>
+  <div class="marquee rev reveal"><div class="marquee-track" id="mq2"></div></div>
+</section>
+
 <!-- CTA -->
 <section class="block cta center">
   <div class="wrap">
@@ -568,6 +605,15 @@ catGrid.innerHTML = HOTELS.slice(0,9).map(h => `
       <p class="card-desc">${h.desc}</p>
     </div>
   </article>`).join('');
+
+/* ----------------- GALERİ marquee ----------------- */
+(function(){
+  const ids = Array.from({length:15},(_,i)=>`p${String(i+1).padStart(2,'0')}`);
+  const card = id => `<img src="assets/promo/${id}.jpg" alt="" loading="lazy" onerror="this.style.display='none'">`;
+  const fill = (el, list) => { if(el) el.innerHTML = [...list,...list].map(card).join(''); };
+  fill(document.getElementById('mq1'), ids.slice(0,8));
+  fill(document.getElementById('mq2'), ids.slice(7));
+})();
 
 /* ----------------- ÖRNEK çipler ----------------- */
 const EXAMPLES = [
